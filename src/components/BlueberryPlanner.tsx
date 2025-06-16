@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
@@ -51,85 +52,95 @@ const BlueberryPlanner = () => {
     cost: 27.5
   });
 
-  // Constants
+  // Matrix constants for fixed layout
+  const MATRIX_ROWS = 10;
+  const MATRIX_COLS = 20;
   const SPACING = 1.0;
   const X_OFFSET = 0.6;
   const Z_OFFSET = 0.6;
 
-  // Grid and plant calculations
+  // Grid and plant calculations with fixed matrix positioning
   const { plants, gridInfo, economicData } = useMemo(() => {
     // Variety allocation
     const titanCount = Math.round(totalPlants * titanPercent / 100);
     const biloxiCount = totalPlants - titanCount;
 
-    // Grid logic
-    let rows;
-    if (totalPlants <= 75) rows = 3;
-    else if (totalPlants <= 150) rows = 6;
-    else rows = 8;
+    // Use fixed matrix dimensions
+    const rows = MATRIX_ROWS;
+    const cols = MATRIX_COLS;
+    const maxPlants = rows * cols; // 200 maximum plants
 
-    const cols = Math.ceil(totalPlants / rows);
+    // Ensure we don't exceed matrix capacity
+    const actualTotalPlants = Math.min(totalPlants, maxPlants);
+    const actualTitanCount = Math.min(titanCount, actualTotalPlants);
+    const actualBiloxiCount = actualTotalPlants - actualTitanCount;
 
-    // Row distribution
-    const base = Math.floor(totalPlants / rows);
-    const extra = totalPlants % rows;
-
-    const plantsPerRow: number[] = [];
-    for (let i = 0; i < rows; i++) {
-      plantsPerRow[i] = i < extra ? base + 1 : base;
-    }
-
-    // Generate plants
+    // Generate plants in matrix order (row by row)
     const generatedPlants: PlantData[] = [];
     let titanUsed = 0;
-    let plantIndex = 0;
 
-    for (let rowIndex = 0; rowIndex < rows; rowIndex++) {
-      const plantsInRow = plantsPerRow[rowIndex];
-      for (let colIndex = 0; colIndex < plantsInRow; colIndex++) {
-        const variety: 'Titan' | 'Biloxi' = titanUsed < titanCount ? 'Titan' : 'Biloxi';
-        const plantId = `${variety === 'Titan' ? 'T' : 'B'}-${String.fromCharCode(65 + rowIndex)}${colIndex + 1}`;
-        
-        generatedPlants.push({
-          id: plantId,
-          variety,
-          x: X_OFFSET + rowIndex * SPACING,
-          z: Z_OFFSET + colIndex * SPACING,
-          rowIndex,
-          colIndex
-        });
+    for (let plantIndex = 0; plantIndex < actualTotalPlants; plantIndex++) {
+      // Calculate matrix position
+      const rowIndex = Math.floor(plantIndex / cols);
+      const colIndex = plantIndex % cols;
+      
+      // Determine variety
+      const variety: 'Titan' | 'Biloxi' = titanUsed < actualTitanCount ? 'Titan' : 'Biloxi';
+      
+      // Generate plant ID
+      const rowLetter = String.fromCharCode(65 + rowIndex); // A, B, C, etc.
+      const plantId = `${variety === 'Titan' ? 'T' : 'B'}-${rowLetter}${colIndex + 1}`;
+      
+      // Calculate real-world coordinates
+      const x = X_OFFSET + rowIndex * SPACING;
+      const z = Z_OFFSET + colIndex * SPACING;
+      
+      generatedPlants.push({
+        id: plantId,
+        variety,
+        x,
+        z,
+        rowIndex,
+        colIndex
+      });
 
-        if (variety === 'Titan') titanUsed++;
-        plantIndex++;
-      }
+      if (variety === 'Titan') titanUsed++;
     }
 
     // Economic calculations
     const titanEconomics: EconomicData = {
       variety: 'Titan',
-      plantCount: titanCount,
+      plantCount: actualTitanCount,
       yield: titanParams.yield,
       price: titanParams.price,
       cost: titanParams.cost,
       revenuePerPlant: titanParams.yield * titanParams.price,
       profitPerPlant: (titanParams.yield * titanParams.price) - titanParams.cost,
-      totalProfit: ((titanParams.yield * titanParams.price) - titanParams.cost) * titanCount
+      totalProfit: ((titanParams.yield * titanParams.price) - titanParams.cost) * actualTitanCount
     };
 
     const biloxiEconomics: EconomicData = {
       variety: 'Biloxi',
-      plantCount: biloxiCount,
+      plantCount: actualBiloxiCount,
       yield: biloxiParams.yield,
       price: biloxiParams.price,
       cost: biloxiParams.cost,
       revenuePerPlant: biloxiParams.yield * biloxiParams.price,
       profitPerPlant: (biloxiParams.yield * biloxiParams.price) - biloxiParams.cost,
-      totalProfit: ((biloxiParams.yield * biloxiParams.price) - biloxiParams.cost) * biloxiCount
+      totalProfit: ((biloxiParams.yield * biloxiParams.price) - biloxiParams.cost) * actualBiloxiCount
     };
 
     return {
       plants: generatedPlants,
-      gridInfo: { rows, cols, plantsPerRow, titanCount, biloxiCount },
+      gridInfo: { 
+        rows: MATRIX_ROWS, 
+        cols: MATRIX_COLS, 
+        plantsPerRow: [Math.floor(actualTotalPlants / MATRIX_ROWS)], 
+        titanCount: actualTitanCount, 
+        biloxiCount: actualBiloxiCount,
+        maxCapacity: maxPlants,
+        actualTotal: actualTotalPlants
+      },
       economicData: [titanEconomics, biloxiEconomics]
     };
   }, [totalPlants, titanPercent, biloxiPercent, titanParams, biloxiParams]);
@@ -139,6 +150,11 @@ const BlueberryPlanner = () => {
   const handlePercentageChange = (titanValue: number) => {
     setTitanPercent(titanValue);
     setBiloxiPercent(100 - titanValue);
+  };
+
+  const handleTotalPlantsChange = (value: string) => {
+    const numValue = Math.max(1, Math.min(200, parseInt(value) || 1));
+    setTotalPlants(numValue);
   };
 
   return (
@@ -160,13 +176,20 @@ const BlueberryPlanner = () => {
           <CardContent className="space-y-4 sm:space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               <div className="space-y-2">
-                <Label className="text-sm font-medium">Total Plants (1-200)</Label>
+                <Label className="text-sm font-medium">
+                  Total Plants (1-200) 
+                  {gridInfo.actualTotal < totalPlants && (
+                    <span className="text-red-500 text-xs ml-1">
+                      (Max {gridInfo.maxCapacity})
+                    </span>
+                  )}
+                </Label>
                 <Input
                   type="number"
                   min="1"
                   max="200"
                   value={totalPlants}
-                  onChange={(e) => setTotalPlants(Math.max(1, Math.min(200, parseInt(e.target.value) || 1)))}
+                  onChange={(e) => handleTotalPlantsChange(e.target.value)}
                   className="text-center font-semibold"
                 />
               </div>
@@ -184,9 +207,10 @@ const BlueberryPlanner = () => {
               </div>
 
               <div className="text-sm space-y-1 sm:col-span-2 lg:col-span-1">
-                <div>Grid: {gridInfo.rows} rows × {gridInfo.cols} cols</div>
+                <div>Matrix: {gridInfo.rows}×{gridInfo.cols} ({gridInfo.maxCapacity} max)</div>
                 <div className="text-blue-600">Titan: {gridInfo.titanCount} plants</div>
                 <div className="text-green-600">Biloxi: {gridInfo.biloxiCount} plants</div>
+                <div className="font-medium">Total: {gridInfo.actualTotal} plants</div>
               </div>
             </div>
 
