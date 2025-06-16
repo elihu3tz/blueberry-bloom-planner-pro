@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
@@ -143,23 +142,23 @@ const BlueberryPlanner = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-green-50 to-blue-100 p-4">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-green-50 to-blue-100 p-2 sm:p-4">
+      <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
         {/* Header */}
-        <div className="text-center space-y-2">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
+        <div className="text-center space-y-2 px-2">
+          <h1 className="text-2xl sm:text-4xl font-bold bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
             🫐 Blueberry Orchard Planner
           </h1>
-          <p className="text-gray-600">Dynamic spatial and economic planning for your blueberry orchard</p>
+          <p className="text-sm sm:text-base text-gray-600">Dynamic spatial and economic planning for your blueberry orchard</p>
         </div>
 
         {/* Controls Panel */}
-        <Card className="shadow-lg border-0 bg-white/80 backdrop-blur">
-          <CardHeader>
-            <CardTitle className="text-xl text-blue-700">Orchard Parameters</CardTitle>
+        <Card className="shadow-lg border-0 bg-white/80 backdrop-blur mx-2 sm:mx-0">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-lg sm:text-xl text-blue-700">Orchard Parameters</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <CardContent className="space-y-4 sm:space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               <div className="space-y-2">
                 <Label className="text-sm font-medium">Total Plants (1-200)</Label>
                 <Input
@@ -184,7 +183,7 @@ const BlueberryPlanner = () => {
                 <div className="text-xs text-blue-600">Biloxi: {biloxiPercent}%</div>
               </div>
 
-              <div className="text-sm space-y-1">
+              <div className="text-sm space-y-1 sm:col-span-2 lg:col-span-1">
                 <div>Grid: {gridInfo.rows} rows × {gridInfo.cols} cols</div>
                 <div className="text-blue-600">Titan: {gridInfo.titanCount} plants</div>
                 <div className="text-green-600">Biloxi: {gridInfo.biloxiCount} plants</div>
@@ -192,10 +191,10 @@ const BlueberryPlanner = () => {
             </div>
 
             {/* Economic Parameters */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4 border-t">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 pt-4 border-t">
               <div className="space-y-3">
                 <h3 className="font-semibold text-blue-700">🫐 Titan Variety</h3>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-2 sm:gap-3">
                   <div>
                     <Label className="text-xs">Yield (kg)</Label>
                     <Input
@@ -231,7 +230,7 @@ const BlueberryPlanner = () => {
 
               <div className="space-y-3">
                 <h3 className="font-semibold text-green-700">🌿 Biloxi Variety</h3>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-2 sm:gap-3">
                   <div>
                     <Label className="text-xs">Yield (kg)</Label>
                     <Input
@@ -268,14 +267,14 @@ const BlueberryPlanner = () => {
           </CardContent>
         </Card>
 
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        {/* Main Content Grid - Stack on mobile */}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6 mx-2 sm:mx-0">
           {/* Orchard Grid */}
           <Card className="shadow-lg border-0 bg-white/80 backdrop-blur">
-            <CardHeader>
-              <CardTitle className="text-xl text-blue-700">Orchard Layout</CardTitle>
+            <CardHeader className="pb-4">
+              <CardTitle className="text-lg sm:text-xl text-blue-700">Orchard Layout</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-2 sm:p-6">
               <OrchardGrid 
                 plants={plants} 
                 onPlantClick={setSelectedPlant}
@@ -285,47 +284,47 @@ const BlueberryPlanner = () => {
           </Card>
 
           {/* Economic Analysis */}
-          <div className="space-y-6">
-            {/* Summary Table */}
+          <div className="space-y-4 sm:space-y-6">
+            {/* Summary Table - Horizontal scroll on mobile */}
             <Card className="shadow-lg border-0 bg-white/80 backdrop-blur">
-              <CardHeader>
-                <CardTitle className="text-xl text-green-700">Economic Analysis</CardTitle>
+              <CardHeader className="pb-4">
+                <CardTitle className="text-lg sm:text-xl text-green-700">Economic Analysis</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-2 sm:p-6">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="w-full text-xs sm:text-sm min-w-[600px]">
                     <thead>
                       <tr className="border-b-2">
-                        <th className="text-left p-2">Variety</th>
-                        <th className="text-right p-2">#Plants</th>
-                        <th className="text-right p-2">Yield/plant</th>
-                        <th className="text-right p-2">Price</th>
-                        <th className="text-right p-2">Cost</th>
-                        <th className="text-right p-2">Revenue/plant</th>
-                        <th className="text-right p-2">Profit/plant</th>
-                        <th className="text-right p-2">Total Profit</th>
+                        <th className="text-left p-1 sm:p-2">Variety</th>
+                        <th className="text-right p-1 sm:p-2">#Plants</th>
+                        <th className="text-right p-1 sm:p-2">Yield/plant</th>
+                        <th className="text-right p-1 sm:p-2">Price</th>
+                        <th className="text-right p-1 sm:p-2">Cost</th>
+                        <th className="text-right p-1 sm:p-2">Revenue/plant</th>
+                        <th className="text-right p-1 sm:p-2">Profit/plant</th>
+                        <th className="text-right p-1 sm:p-2">Total Profit</th>
                       </tr>
                     </thead>
                     <tbody>
                       {economicData.map((data) => (
                         <tr key={data.variety} className="border-b">
-                          <td className="p-2">
+                          <td className="p-1 sm:p-2">
                             <Badge variant={data.variety === 'Titan' ? 'default' : 'secondary'} className="text-xs">
                               {data.variety}
                             </Badge>
                           </td>
-                          <td className="text-right p-2">{data.plantCount}</td>
-                          <td className="text-right p-2">{data.yield.toFixed(2)}</td>
-                          <td className="text-right p-2">₪{data.price.toFixed(0)}</td>
-                          <td className="text-right p-2">₪{data.cost.toFixed(1)}</td>
-                          <td className="text-right p-2">₪{data.revenuePerPlant.toFixed(2)}</td>
-                          <td className="text-right p-2">₪{data.profitPerPlant.toFixed(2)}</td>
-                          <td className="text-right p-2 font-semibold">₪{data.totalProfit.toFixed(2)}</td>
+                          <td className="text-right p-1 sm:p-2">{data.plantCount}</td>
+                          <td className="text-right p-1 sm:p-2">{data.yield.toFixed(2)}</td>
+                          <td className="text-right p-1 sm:p-2">₪{data.price.toFixed(0)}</td>
+                          <td className="text-right p-1 sm:p-2">₪{data.cost.toFixed(1)}</td>
+                          <td className="text-right p-1 sm:p-2">₪{data.revenuePerPlant.toFixed(2)}</td>
+                          <td className="text-right p-1 sm:p-2">₪{data.profitPerPlant.toFixed(2)}</td>
+                          <td className="text-right p-1 sm:p-2 font-semibold">₪{data.totalProfit.toFixed(2)}</td>
                         </tr>
                       ))}
-                      <tr className="border-t-2 font-bold text-lg">
-                        <td className="p-2" colSpan={7}>Total Profit</td>
-                        <td className="text-right p-2 text-green-600">₪{totalProfit.toFixed(2)}</td>
+                      <tr className="border-t-2 font-bold text-sm sm:text-lg">
+                        <td className="p-1 sm:p-2" colSpan={7}>Total Profit</td>
+                        <td className="text-right p-1 sm:p-2 text-green-600">₪{totalProfit.toFixed(2)}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -335,24 +334,24 @@ const BlueberryPlanner = () => {
 
             {/* Chart */}
             <Card className="shadow-lg border-0 bg-white/80 backdrop-blur">
-              <CardHeader>
-                <CardTitle className="text-xl text-purple-700">Profit Comparison</CardTitle>
+              <CardHeader className="pb-4">
+                <CardTitle className="text-lg sm:text-xl text-purple-700">Profit Comparison</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-2 sm:p-6">
                 <EconomicChart economicData={economicData} />
               </CardContent>
             </Card>
           </div>
         </div>
 
-        {/* Selected Plant Details */}
+        {/* Selected Plant Details - Mobile responsive */}
         {selectedPlant && (
-          <Card className="shadow-lg border-2 border-blue-300 bg-blue-50/80 backdrop-blur">
-            <CardHeader>
-              <CardTitle className="text-xl text-blue-700">Selected Plant Details</CardTitle>
+          <Card className="shadow-lg border-2 border-blue-300 bg-blue-50/80 backdrop-blur mx-2 sm:mx-0">
+            <CardHeader className="pb-4">
+              <CardTitle className="text-lg sm:text-xl text-blue-700">Selected Plant Details</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <CardContent className="p-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                   <Label className="text-sm font-medium">Plant ID</Label>
                   <div className="text-lg font-bold text-blue-600">{selectedPlant.id}</div>
